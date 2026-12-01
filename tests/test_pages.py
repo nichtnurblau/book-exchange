@@ -64,7 +64,10 @@ class PageTests(unittest.TestCase):
         )
         response = self.client.post("/books/save", data=data)
         self.assertEqual(response.status_code, 200, response.text)
-        catalog = self.client.get("/").text
+        self.assertIn("&lt;script&gt;", response.text)
+        self.assertIn("Книги не найдены.", self.client.get("/").text)
+        with TestClient(self.client.app) as guest:
+            catalog = guest.get("/").text
         self.assertIn("&lt;script&gt;", catalog)
         self.assertNotIn("<script>alert(1)</script>", catalog)
         self.assertEqual(self.client.get("/books/1/edit").status_code, 200)
