@@ -40,7 +40,11 @@ def check() -> None:
                 condition="Новое",
             )
             ids.append(book["id"])
-            assert client.get("/").status_code == 200
+        catalog = anna.get("/")
+        catalog.raise_for_status()
+        assert f'name="requested_id" value="{ids[1]}"' in catalog.text
+        assert f'name="requested_id" value="{ids[0]}"' not in catalog.text
+        assert f'<option value="{ids[0]}">Книга anna</option>' in catalog.text
         item = post(anna, "/api/exchanges", requested_id=ids[1], offered_id=ids[0])["exchange"][
             "id"
         ]

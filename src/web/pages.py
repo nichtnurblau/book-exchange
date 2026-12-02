@@ -38,16 +38,20 @@ def redirect(path: str) -> RedirectResponse:
 def catalog(
     request: Request, services: Services, query: str = "", genre: str = "", city: str = ""
 ) -> HTMLResponse:
-    """Показать каталог с поиском и фильтрами."""
+    """Показать доступные для обмена книги с поиском и фильтрами."""
+    user = services.user_service.current_user
+    cards = services.catalog_service.search(query, genre, city)
+    if user is not None:
+        cards = [card for card in cards if card.book.owner_login != user.login]
     return render(
         request,
         services,
         "catalog.html",
-        cards=services.catalog_service.search(query, genre, city),
+        cards=cards,
         query=query,
         genre=genre,
         city=city,
-        own_books=services.book_service.mine() if services.user_service.current_user else [],
+        own_books=services.book_service.mine() if user is not None else [],
     )
 
 
